@@ -1,0 +1,11 @@
+const express = require('express'); const mongoose = require('mongoose'); const cors = require('cors'); const helmet = require('helmet'); require('dotenv').config();
+const app = express();
+app.use(helmet()); app.use(cors()); app.use(express.json());
+app.use('/uploads', express.static('uploads'));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/videos', require('./routes/videos'));
+app.use('/api/channels', require('./routes/channels'));
+app.use('/api/comments', require('./routes/comments'));
+app.use('/api/playlists', require('./routes/playlists'));
+app.use('/api/history', require('./routes/history'));
+mongoose.connect(process.env.MONGO_URI).then(() => { app.listen(process.env.PORT, () => console.log(`StreamVault on port ${process.env.PORT}`)); }).catch(console.error);

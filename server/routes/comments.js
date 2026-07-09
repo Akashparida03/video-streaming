@@ -1,0 +1,5 @@
+const express = require('express'); const Comment = require('../models/Comment'); const { protect } = require('../middleware/auth'); const router = express.Router();
+router.get('/video/:videoId', async (req, res) => { try { const comments = await Comment.find({ video: req.params.videoId, parent: null }).populate('user', 'name avatar').sort('-createdAt'); res.json(comments); } catch (e) { res.status(500).json({ error: e.message }); } });
+router.post('/', protect, async (req, res) => { try { const comment = await Comment.create({ ...req.body, user: req.user._id }); await comment.populate('user', 'name avatar'); res.status(201).json(comment); } catch (e) { res.status(500).json({ error: e.message }); } });
+router.delete('/:id', protect, async (req, res) => { try { const comment = await Comment.findById(req.params.id); if (comment.user.toString() !== req.user._id.toString()) return res.status(403).json({ error: 'Forbidden' }); await comment.deleteOne(); res.json({ message: 'Deleted' }); } catch (e) { res.status(500).json({ error: e.message }); } });
+module.exports = router;

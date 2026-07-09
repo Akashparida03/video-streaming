@@ -1,0 +1,7 @@
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import API from '../../utils/api';
+export const login = createAsyncThunk('auth/login', async (data, { rejectWithValue }) => { try { const res = await API.post('/auth/login', data); localStorage.setItem('token', res.data.token); localStorage.setItem('user', JSON.stringify(res.data.user)); return res.data; } catch (e) { return rejectWithValue(e.response?.data?.error || 'Error'); } });
+export const register = createAsyncThunk('auth/register', async (data, { rejectWithValue }) => { try { const res = await API.post('/auth/register', data); localStorage.setItem('token', res.data.token); localStorage.setItem('user', JSON.stringify(res.data.user)); return res.data; } catch (e) { return rejectWithValue(e.response?.data?.error || 'Error'); } });
+const authSlice = createSlice({ name: 'auth', initialState: { user: JSON.parse(localStorage.getItem('user')), token: localStorage.getItem('token'), loading: false, error: null }, reducers: { logout: (state) => { state.user = null; state.token = null; localStorage.removeItem('token'); localStorage.removeItem('user'); } }, extraReducers: (builder) => { builder.addCase(login.fulfilled, (s, a) => { s.user = a.payload.user; s.token = a.payload.token; }).addCase(register.fulfilled, (s, a) => { s.user = a.payload.user; s.token = a.payload.token; }); } });
+export const { logout } = authSlice.actions;
+export default authSlice.reducer;
